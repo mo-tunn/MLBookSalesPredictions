@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitap Satış Tahmin Modeli</title>
+    <style>
+        /* Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #4A47A3; /* Koyu Mor/Mavi */
+            --secondary-color: #706FD3; /* Açık Mor */
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --bg-light: #f8f9fa;
+            --bg-dark: #343a40;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --text-light: #777;
+            --border-color: #dee2e6;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px; /* Daha geniş bir arayüz */
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        header svg {
+            width: 48px;
+            height: 48px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.8rem;
+        }
+        
+        header p {
+            margin: 0;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        main {
+            padding: 2.5rem;
+        }
+
+        #prediction-form {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .form-section {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        
+        .form-section h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Kategorik Dropdown Alanları */
+        #categorical-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        /* Sürekli (Sayısal) Input Alanları */
+        #continuous-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 0.85rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(74, 71, 163, 0.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        button {
+            flex-grow: 1; /* Butonların büyümesini sağlar */
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        button#btn-predict {
+            background-color: var(--primary-color);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+
+        #result-container {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: var(--bg-light);
+            border-radius: 12px;
+            text-align: center;
+            display: none; /* <<! Hata buradaydı, JS ile 'block' yapılacak !>> */
+            border-left: 5px solid;
+        }
+        
+        #result-container.error {
+            display: block;
+            border-color: var(--danger-color);
+            background-color: #fff6f6;
+            color: var(--danger-color);
+        }
+        
+        #result-container.success {
+            display: block; /* <<! BURASI JS'E EKLENDİ !>> */
+            border-color: var(--success-color);
+            background-color: #f6fff9;
+        }
+
+        #result-container h2 {
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        #prediction-result {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        #loader {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+            color: var(--text-light);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: var(--bg-light);
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        /* Mobil uyumluluk */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            main {
+                padding: 1.5rem;
+            }
+            #categorical-features {
+                grid-template-columns: 1fr;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">
+                <path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.61 4.65 1.5 5.5c-.39.3-.5.85-.31 1.26.19.41.62.64 1.06.64.31 0 .61-.1.88-.29 1.1-.72 2.3-.92 3.55-.5.08.03.16.05.24.08.05.02.09.04.14.05.25.07.49.15.73.22 1.21.39 2.5.62 3.86.62.96 0 1.89-.13 2.78-.38.18-.05.36-.11.53-.17.06-.02.11-.04.17-.06.19-.07.38-.13.57-.21 1.35-.55 2.76-.73 4.09-.26.31.11.64.11.95 0 .4-.14.63-.51.5-.92C21.75 5.56 21.39 5.2 21 5zm-3.5 1c-1.25 0-2.45.2-3.5.6v12.4c1.05-.4 2.25-.6 3.5-.6s2.45.2 3.5.6V6.6c-1.05-.4-2.25-.6-3.5-.6zM4.5 6c-1.25 0-2.45.2-3.5.6v12.4c1.05-.4 2.25-.6 3.5-.6s2.45.2 3.5.6V6.6c-1.05-.4-2.25-.6-3.5-.6z"/>
+            </svg>
+            <div>
+                <h1>Kitap Satış Adedi Tahmin Modeli</h1>
+                <p>Gradient Boosting Regressor ile</p>
+            </div>
+        </header>
+        <main>
+            <form id="prediction-form">
+                
+                <div class="form-section">
+                    <h2>Kategorik Özellikler</h2>
+                    <div id="categorical-features">
+                        <div id="loader-categorical" class="input-group"><label>Yükleniyor...</label></div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2>Sayısal Özellikler</h2>
+                    <div id="continuous-features">
+                        <div id="loader-continuous" class="input-group"><label>Yükleniyor...</label></div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" id="btn-sample">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M21.39 6.39l-2.78 2.78M2.61 6.39l2.78 2.78M21.39 17.61l-2.78-2.78M2.61 17.61l2.78-2.78"/></svg>
+                        Örnek Veri Doldur
+                    </button>
+                    <button type="submit" id="btn-predict">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.39 18.59a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.21 1.21 0 0 0 1.72 0L21.64 5.36a1.21 1.21 0 0 0 0-1.72z"/><path d="m14 7 3 3"/></svg>
+                        Tahmin Et
+                    </button>
+                </div>
+            </form>
+
+            <div id="result-container">
+                <h2>Tahmin Sonucu</h2>
+                <p id="prediction-result">1234</p>
+                <span style="font-size: 1.2rem;">adet satılacağı tahmin ediliyor.</span>
+            </div>
+        </main>
+        <footer>
+            Geliştiren: Metehan Kızılcık 232803055
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Form Elementleri
+            const form = document.getElementById('prediction-form');
+            const categoricalContainer = document.getElementById('categorical-features');
+            const continuousContainer = document.getElementById('continuous-features');
+            const resultContainer = document.getElementById('result-container');
+            const predictionResult = document.getElementById('prediction-result');
+            const btnSample = document.getElementById('btn-sample');
+
+            // Yükleniyor... yazılarını kaldır
+            document.getElementById('loader-categorical').style.display = 'none';
+            document.getElementById('loader-continuous').style.display = 'none';
+
+            // Global değişkenler
+            let allFeatureNames = [];
+            let categoricalPrefixes = {
+                'Yayınevi': 'Yayınevi_',
+                'Ana Kategori': 'Ana_Kategori_'
+            };
+            let categoricalOptions = {};
+            let continuousFeatures = [];
+
+            // === 1. ÖRNEK VERİ TANIMI ===
+            // BU ALANI KENDİ VERİ SETİNİZE GÖRE DÜZENLEYEBİLİRSİNİZ
+            const sampleData = {
+                // Dropdown Değerleri (TEMİZLENMİŞ halleri)
+                "Yayınevi": "PEGASUS YAYINLARI",
+                "Ana Kategori": "Edebiyat",
+                
+                // Sayısal Değerler (Tam kolon adları)
+                "Favorilere Ekleyen Kişi Sayısı": 5000,
+                "Okuyacağım olarak işaretlenmiş sayısı": 3000,
+                "Okudum olarak işaretlenmiş sayısı": 2500,
+                "Liste Fiyatı": 150.0,
+                "Sayfa Sayısı": 420,
+                "Toplam Yorum Sayısı": 1100,
+                "Puan": 4.6,
+                "Oy_Sayisi": 1300,
+                "Yayin_Yili": 2021,
+                "En": 13.5,
+                "Boy": 21.0,
+                "Yazar_Kitap_Sayisi": 5
+            };
+
+
+            // === 2. API'DEN ÖZELLİKLERİ ÇEK VE FORMU OLUŞTUR ===
+            fetch('/features')
+                .then(response => {
+                    if (!response.ok) throw new Error('API\'den özellikler yüklenemedi.');
+                    return response.json();
+                })
+                .then(data => {
+                    allFeatureNames = data.features;
+                    
+                    // Özellikleri ayrıştır: Kategorik (Dropdown) vs Sürekli (Input)
+                    Object.keys(categoricalPrefixes).forEach(groupName => {
+                        categoricalOptions[groupName] = [];
+                    });
+
+                    allFeatureNames.forEach(feature => {
+                        let isCategorical = false;
+                        for (const [groupName, prefix] of Object.entries(categoricalPrefixes)) {
+                            if (feature.startsWith(prefix)) {
+                                const rawOptionName = feature.replace(prefix, '');
+                                
+                                // <<! YENİ DEĞİŞİKLİK 1: KAMPANYA Metnini Temizle !>>
+                                // ' - KAMPANYA' veya '-KAMPANYA' metinlerini regex ile temizle
+                                const cleanOptionName = rawOptionName.replace(/\s*-\s*KAMPANYA\s*$/, '').trim();
+
+                                // Sadece temizlenmiş ve benzersiz isimleri ekle
+                                if (!categoricalOptions[groupName].includes(cleanOptionName)) {
+                                     categoricalOptions[groupName].push(cleanOptionName);
+                                }
+                                isCategorical = true;
+                                break;
+                            }
+                        }
+                        if (!isCategorical) {
+                            continuousFeatures.push(feature);
+                        }
+                    });
+
+                    // 2a. Kategorik Dropdown'ları Oluştur
+                    for (const [groupName, options] of Object.entries(categoricalOptions)) {
+                        if (options.length > 0) {
+                            categoricalContainer.appendChild(
+                                createDropdown(groupName, options)
+                            );
+                        }
+                    }
+
+                    // 2b. Sürekli Input'ları Oluştur
+                    continuousFeatures.forEach(feature => {
+                        continuousContainer.appendChild(
+                            createInput(feature)
+                        );
+                    });
+                })
+                .catch(error => {
+                    console.error('Form oluşturma hatası:', error);
+                    continuousContainer.innerHTML = `<p style="color: red;">${error.message}</p>`;
+                });
+
+            // === 3. YARDIMCI FONKSİYONLAR (INPUT/DROPDOWN OLUŞTURMA) ===
+
+            function createInput(name) {
+                const group = document.createElement('div');
+                group.className = 'input-group';
+                
+                const label = document.createElement('label');
+                label.setAttribute('for', name);
+                label.textContent = name.replace(/_/g, ' '); // Alt çizgileri boşluğa çevir
+                
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.id = name;
+                input.name = name;
+                input.step = 'any';
+                input.placeholder = '0';
+                input.min = '0'; // <<! YENİ DEĞİŞİKLİK 2: Negatif sayıları engelle !>>
+                
+                group.appendChild(label);
+                group.appendChild(input);
+                return group;
+            }
+
+            function createDropdown(groupName, options) {
+                const group = document.createElement('div');
+                group.className = 'input-group';
+
+                const label = document.createElement('label');
+                label.setAttribute('for', `select-${groupName}`);
+                label.textContent = groupName;
+
+                const select = document.createElement('select');
+                select.id = `select-${groupName}`;
+                select.name = groupName; // Formda kolayca bulmak için
+
+                // "Diğer" seçeneğini bul ve en başa ekle
+                const otherOption = options.find(o => o.toLowerCase() === 'diğer');
+                if (otherOption) {
+                    const optionEl = document.createElement('option');
+                    optionEl.value = otherOption;
+                    optionEl.textContent = otherOption;
+                    select.appendChild(optionEl);
+                }
+
+                // Kalan seçenekleri alfabetik sırala
+                options.filter(o => o.toLowerCase() !== 'diğer').sort().forEach(option => {
+                    const optionEl = document.createElement('option');
+                    optionEl.value = option;
+                    optionEl.textContent = option;
+                    select.appendChild(optionEl);
+                });
+                
+                group.appendChild(label);
+                group.appendChild(select);
+                return group;
+            }
+
+            // === 4. ÖRNEK VERİ DOLDURMA BUTONU ===
+            btnSample.addEventListener('click', () => {
+                // Sürekli verileri doldur
+                for (const [key, value] of Object.entries(sampleData)) {
+                    const element = document.getElementById(key);
+                    if (element) { // Element (input) varsa doldur
+                        element.value = value;
+                    }
+                }
+                
+                // Dropdown'ları doldur
+                for (const groupName of Object.keys(categoricalPrefixes)) {
+                    const selectElement = document.getElementById(`select-${groupName}`);
+                    if (selectElement && sampleData[groupName]) {
+                        selectElement.value = sampleData[groupName];
+                    }
+                }
+            });
+
+            // === 5. FORM GÖNDERME (SUBMIT) OLAYI ===
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                resultContainer.style.display = 'none';
+                
+                const payload = {};
+
+                // 1. Tüm özellikleri '0' olarak başlat
+                allFeatureNames.forEach(feature => {
+                    payload[feature] = 0;
+                });
+
+                // 2. Sürekli (continuous) değerleri formdan al
+                continuousFeatures.forEach(feature => {
+                    const inputElement = document.getElementById(feature);
+                    payload[feature] = parseFloat(inputElement.value) || 0;
+                });
+
+                // 3. Kategorik (dropdown) değerleri al ve '1' olarak ayarla
+                for (const [groupName, prefix] of Object.entries(categoricalPrefixes)) {
+                    const selectElement = document.getElementById(`select-${groupName}`);
+                    if (selectElement) {
+                        const selectedOption = selectElement.value;
+                        
+                        // Temizlenmiş option adını ("PEGASUS YAYINLARI") al
+                        // ve modelin beklediği orijinal, kirli adı bulmamız lazım.
+                        // ÖNEMLİ: API hala kirli adları bekliyor.
+                        
+                        // Orijinal (kirli) adı bul
+                        const originalFeatureName = allFeatureNames.find(f => {
+                             // 'Yayınevi_PEGASUS YAYINLARI'
+                            if(f === prefix + selectedOption) return true;
+                            // 'Yayınevi_DESTEK YAYIN GRUBU-KAMPANYA'
+                            if(f.startsWith(prefix + selectedOption) && f.includes('KAMPANYA')) return true;
+                            return false;
+                        });
+
+                        // Sadece varolan bir özellikse '1' yap
+                        if (originalFeatureName && payload.hasOwnProperty(originalFeatureName)) {
+                            payload[originalFeatureName] = 1;
+                        } else if (payload.hasOwnProperty(prefix + selectedOption)) {
+                            // "Diğer" gibi 'KAMPANYA' içermeyenler için
+                            payload[prefix + selectedOption] = 1;
+                        }
+                    }
+                }
+
+                // 4. API'ye POST isteği at
+                fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ features: payload })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) throw new Error(data.error);
+                    
+                    // 5. Sonucu göster
+                    const sales = Math.max(0, data.tahmin_edilen_satis); 
+                    predictionResult.textContent = Math.round(sales);
+                    resultContainer.className = 'success';
+                    resultContainer.style.display = 'block'; // <<! YENİ DEĞİŞİKLİK 3: Sonucu göster! !>>
+                })
+                .catch(error => {
+                    predictionResult.textContent = `Hata: ${error.message}`;
+                    resultContainer.className = 'error';
+                    // Hata durumunda zaten 'display: block' CSS kuralı var,
+                    // ama garanti olması için JS ile de ekleyebiliriz.
+                    resultContainer.style.display = 'block'; 
+                });
+            });
+        });
+    </script>
+</body>
+</html>
