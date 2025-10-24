@@ -123,6 +123,11 @@ MLKitapSatisTahmini/
 
 </div>
 
+**For complete model performance analysis, see:**
+- [`MLTraining/visualResults-v4Final/`](MLTraining/visualResults-v4Final/) - Full dataset model comparisons (5 files)
+- [`MLTraining/visualResults-v4nokagitcinsiFinal/`](MLTraining/visualResults-v4nokagitcinsiFinal/) - Final model performance analysis (5 files)
+- [`MLTraining/visualResults-v4noyayinevinokategorinokagitcinsiFinal/`](MLTraining/visualResults-v4noyayinevinokategorinokagitcinsiFinal/) - Minimal features model analysis (5 files)
+
 ---
 
 ## Installation and Running
@@ -380,21 +385,7 @@ This project encompasses a comprehensive end-to-end machine learning process. He
 - **Visualization**: Before/After histograms and boxplots
 - **Result**: 1000+ outliers detected and processed
 
-<div align="center">
-
-![Outlier Detection](visualization_v2/Toplam%20Satılma%20Sayısı_before_boxplot.png)
-*Outlier detection using boxplot analysis*
-
-![Outlier Treatment](visualization_v2/Toplam%20Satılma%20Sayısı_after_boxplot.png)
-*Data after outlier capping treatment*
-
-![Distribution Before](visualization_v2/Toplam%20Satılma%20Sayısı_before_histogram.png)
-*Distribution before outlier treatment*
-
-![Distribution After](visualization_v2/Toplam%20Satılma%20Sayısı_after_histogram.png)
-*Distribution after outlier treatment*
-
-</div>
+*For detailed outlier analysis visualizations, see the "Data Visualizations" section above.*
 
 ### 6. Model Training and Comparison
 - **Algorithms**: 10 different ML algorithms tested
@@ -402,24 +393,7 @@ This project encompasses a comprehensive end-to-end machine learning process. He
 - **Best Model**: Gradient Boosting Regressor
 - **Cross-Validation**: Validation with 5-fold CV
 
-<div align="center">
-
-![Model Performance R²](MLTraining/visualResults-v4nokagitcinsiFinal/model_comparison_r_squared.png)
-*Model performance comparison by R² scores*
-
-![Model Performance RMSE](MLTraining/visualResults-v4nokagitcinsiFinal/model_comparison_rmse.png)
-*Model performance comparison by RMSE values*
-
-![Model Performance MAE](MLTraining/visualResults-v4nokagitcinsiFinal/model_comparison_mae.png)
-*Model performance comparison by MAE values*
-
-![Model Performance Adjusted R²](MLTraining/visualResults-v4nokagitcinsiFinal/model_comparison_adj._r_squared.png)
-*Model performance comparison by Adjusted R² scores*
-
-![Model Training Time](MLTraining/visualResults-v4nokagitcinsiFinal/model_comparison_eğitim_süresi_sn.png)
-*Model training time comparison*
-
-</div>
+*For detailed model performance graphics, see the "Machine Learning Analysis" section above.*
 
 ### 7. Model Deployment
 - **API Framework**: FastAPI
@@ -443,28 +417,7 @@ This project encompasses a comprehensive end-to-end machine learning process. He
 - **Model Performance**: Comparison graphics
 - **Data Quality**: Before/After visualizations
 
-<div align="center">
-
-![Correlation Analysis](visualization_v2/correlation_heatmap.png)
-*Correlation matrix showing variable relationships*
-
-![Pair Plot Analysis](visualization_v2/pair_plot.png)
-*Pair plot analysis of key variables*
-
-![Price Distribution](visualization_v2/Liste%20Fiyatı_before_histogram.png)
-*Price distribution analysis*
-
-![Rating Distribution](visualization_v2/Puan_before_histogram.png)
-*Rating distribution analysis*
-
-</div>
-
-**Complete visualization collections:**
-- [`visualization_v2/`](visualization_v2/) - Full dataset analysis (54 visualization files)
-- [`visualization_v2-nokagitcinsi/`](visualization_v2-nokagitcinsi/) - Analysis without paper type (54 files)
-- [`visualization_v2-noyayinevinokategorinokagitcinsi/`](visualization_v2-noyayinevinokategorinokagitcinsi/) - Minimal features analysis (52 files)
-- [`MLTraining/visualResults-v4Final/`](MLTraining/visualResults-v4Final/) - Model performance comparisons (5 files)
-- [`MLTraining/visualResults-v4nokagitcinsiFinal/`](MLTraining/visualResults-v4nokagitcinsiFinal/) - Final model performance (5 files)
+*For comprehensive visualization collections, see the "Data Visualizations" section above.*
 
 ---
 
