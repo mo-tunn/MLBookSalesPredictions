@@ -4,16 +4,18 @@ from sklearn.ensemble import GradientBoostingRegressor
 import joblib
 import json
 import sys
+from pathlib import Path
 
 # --- Ayarlar ---
 # Normalize edilmemiş, SADECE capping (baskılama) yapılmış veri
-INPUT_CAPPED_DATA = "C:/Users/metehan/Desktop/MLKitapSatisTahmini/datasetVersions/kitapyurdu_dataset_v3-nokagitcinsi.csv"
+REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
+INPUT_CAPPED_DATA = REPOSITORY_ROOT / "datasetVersions" / "kitapyurdu_dataset_v3-nokagitcinsi.csv"
 TARGET_COLUMN = "Toplam Satılma Sayısı"
 
 # Kaydedilecek dosyaların adları
-MODEL_FILE = "gbr_model.joblib"
-SCALER_FILE = "scaler.joblib"
-FEATURES_FILE = "model_features.json"
+MODEL_FILE = Path(__file__).resolve().parent / "gbr_model.joblib"
+SCALER_FILE = Path(__file__).resolve().parent / "scaler.joblib"
+FEATURES_FILE = Path(__file__).resolve().parent / "model_features.json"
 
 def train_and_save_production_model():
     """
