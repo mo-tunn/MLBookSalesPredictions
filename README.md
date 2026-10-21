@@ -1,5 +1,15 @@
 # Book Sales Prediction
 
+<div align="center">
+
+![Python](https://img.shields.io/badge/Python-3.9%2B-blue?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-regression-F7931E?logo=scikitlearn&logoColor=white)
+![Selenium](https://img.shields.io/badge/Selenium-scraping-43B02A?logo=selenium&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+
+</div>
+
 A machine learning project that explores book sales data collected from Kitapyurdu.com, compares regression models, and exposes a saved Gradient Boosting model through a small FastAPI app.
 
 The repository includes the scraping code, 1,497-row dataset versions, an analysis notebook, model comparison charts, a browser UI, and the trained API artifacts.
